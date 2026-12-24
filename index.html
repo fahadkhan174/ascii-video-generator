@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ASCII·AI Video Studio</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+        </div>
+        <h1>ASCII<span>·AI</span> Studio</h1>
+        <span class="editor-badge">NLE</span>
+      </div>
+      <div class="topbar-center">
+        <div class="status-indicator">
+          <span class="status-dot"></span>
+          <output id="status" class="status">Starting…</output>
+        </div>
+      </div>
+      <div id="dlWrap" class="dl" hidden>
+        <span id="dlLabel"></span>
+        <progress id="dlBar" max="100" value="0"></progress>
+      </div>
+    </header>
+
+    <div class="layout">
+      <main class="stage">
+        <div class="monitor-wrapper">
+          <div class="monitor-header">
+            <div class="monitor-tag">
+              <span class="rec-dot"></span> PROGRAM MONITOR
+            </div>
+            <div class="monitor-meta">PREVIEW 16:9</div>
+          </div>
+          <div id="dropZone" class="viewport">
+            <canvas id="preview" width="960" height="540"></canvas>
+            <button id="replayBtn" class="overlay-btn" type="button">↻ Replay Intro</button>
+            <div class="drop-hint">Drop video (.mp4 / .webm / .mov) to import</div>
+          </div>
+        </div>
+        <div class="timeline-panel">
+          <div class="timeline-header">
+            <span class="timeline-title">TIMELINE / TRANSPORT</span>
+            <span id="timeLabel" class="timecode">0:00.0 / 0:00.0</span>
+          </div>
+          <div class="transport">
+            <button id="playBtn" class="transport-btn" type="button">Pause</button>
+            <div class="scrub-track-wrap">
+              <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Timeline" />
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <aside class="sidebar">
+        <div class="inspector-header">
+          <span class="inspector-title">INSPECTOR</span>
+          <span class="inspector-sub">PROPERTIES</span>
+        </div>
+
+        <section class="panel-section">
+          <h2><span class="sec-num">01</span> Media Source</h2>
+          <div class="row">
+            <label class="btn action-btn" for="fileInput">Import Video…</label>
+            <input id="fileInput" type="file" accept=".mp4,.webm,.mov,video/mp4,video/webm,video/quicktime" hidden />
+            <button id="demoBtn" type="button">Demo Loop</button>
+          </div>
+          <div id="srcLabel" class="source-badge">Synthetic demo loop</div>
+        </section>
+
+        <section class="panel-section">
+          <h2><span class="sec-num">02</span> AI Style Styler</h2>
+          <div class="row">
+            <select id="modelSelect" aria-label="Style model"></select>
+            <button id="modelBtn" type="button" class="btn-secondary">Library…</button>
+          </div>
+          <label class="field">AI Style Blend <output id="blendOut">100%</output>
+            <input id="blend" type="range" min="0" max="100" value="100" />
+          </label>
+          <label class="field">Pre-ASCII Contrast <output id="contrastOut">1.20</output>
+            <input id="contrast" type="range" min="0.5" max="3" step="0.05" value="1.2" />
+          </label>
+        </section>
+
+        <section id="asciiSection" class="panel-section">
+          <h2><span class="sec-num">03</span> ASCII Rasterizer</h2>
+          <label class="checkbox-label">
+            <input id="renderAscii" type="checkbox" checked />
+            <span>Enable ASCII Character Rendering</span>
+          </label>
+          <div id="asciiControls">
+            <label class="field">Character Set
+              <select id="charset">
+                <option value="standard" selected>Standard  .:-=+*#%@</option>
+                <option value="dense">Dense ASCII</option>
+                <option value="blocks">Blocks  ░▒▓█</option>
+                <option value="binary">Matrix binary  01</option>
+              </select>
+            </label>
+            <label class="field">Grid Columns <output id="colsOut">100</output>
+              <input id="cols" type="range" min="40" max="180" value="100" />
+            </label>
+            <label class="field">Color Mode
+              <select id="colorMode">
+                <option value="mono" selected>Monochrome (White on Black)</option>
+                <option value="original">Original video colors</option>
+                <option value="matrix">Matrix green</option>
+                <option value="amber">Amber CRT</option>
+                <option value="ai">AI stylized colors</option>
+                <option value="custom">Custom colors</option>
+              </select>
+            </label>
+            <div id="customColors" class="row custom-color-row" hidden>
+              <label>Foreground <input id="fg" type="color" value="#7CFFB2" /></label>
+              <label>Background <input id="bg" type="color" value="#000000" /></label>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h2><span class="sec-num">04</span> Transition &amp; Intro</h2>
+          <label class="field">Intro Wipe Duration
+            <select id="introDur">
+              <option value="0">Off</option>
+              <option value="1.5">1.5 s</option>
+              <option value="3" selected>3.0 s</option>
+              <option value="4.5">4.5 s</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="panel-section export-section">
+          <h2><span class="sec-num">05</span> Delivery / Export</h2>
+          <label class="field">Frame Rate <output id="fpsOut">15 fps</output>
+            <input id="fps" type="range" min="10" max="120" value="15" />
+          </label>
+          <label class="field">Resolution
+            <select id="res">
+              <option value="original" selected>Original source</option>
+              <option value="2160">4K (2160p)</option>
+              <option value="1440">2K (1440p)</option>
+              <option value="1080">1080p</option>
+              <option value="720">720p</option>
+              <option value="540">540p</option>
+              <option value="360">360p</option>
+            </select>
+          </label>
+          <button id="exportBtn" class="primary" type="button">Render &amp; Export MP4</button>
+          <div id="exportStatus" hidden>
+            <progress id="exportBar" max="100" value="0"></progress>
+            <div class="row between">
+              <span id="exportLabel">0%</span>
+              <button id="cancelBtn" type="button" data-keep>Cancel</button>
+            </div>
+          </div>
+          <div id="result" hidden>
+            <video id="resultVideo" controls playsinline></video>
+            <a id="resultLink" class="btn download-btn" download="ascii-ai-output.mp4">Download Master MP4</a>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <dialog id="modelDrawer" class="drawer">
+      <div class="drawer-head">
+        <h2>Models &amp; Styles</h2>
+        <button id="closeDrawer" type="button" data-keep>Close</button>
+      </div>
+      <p class="muted">Models download once and are cached in your browser (IndexedDB).</p>
+      <ul id="modelList" class="model-list"></ul>
+
+      <h3>Load a custom .onnx</h3>
+      <div class="custom">
+        <label class="field">Local file <input id="customFile" type="file" accept=".onnx" /></label>
+        <label class="field">…or a direct URL <input id="customUrl" type="url" placeholder="https://huggingface.co/…/model.onnx" /></label>
+        <label class="field">Normalization
+          <select id="customNorm">
+            <option value="0_to_255">[0, 255]</option>
+            <option value="minus1_to_1">[-1, 1]</option>
+          </select>
+        </label>
+        <button id="customAdd" type="button">Add &amp; use</button>
+      </div>
+      <div class="row between">
+        <span id="drawerMsg" class="muted"></span>
+        <button id="clearCache" type="button" class="danger">Clear cached models</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
