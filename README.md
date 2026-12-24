@@ -14,12 +14,11 @@ The default model (Candy, 6.7 MB) downloads on first load and is cached in Index
 
 ## Deploy to GitHub Pages
 
-```powershell
-npm run build                  # writes dist/ with relative asset paths (base: './')
-npx gh-pages -d dist           # pushes dist/ to the gh-pages branch
-```
+Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which installs dependencies, runs the tests, builds, and publishes `dist/` to GitHub Pages. You can also trigger it manually from the Actions tab (`workflow_dispatch`).
 
-Then in the repo go to Settings → Pages → Source: "Deploy from a branch" → `gh-pages` / root. `dist/` can also be copied to any static host.
+One-time setup: in the repo go to Settings → Pages → Source and choose "GitHub Actions".
+
+To build by hand, run `npm run build`. It writes `dist/` with relative asset paths (`base: './'`), so the folder can be copied to any static host.
 
 ## Notes
 
