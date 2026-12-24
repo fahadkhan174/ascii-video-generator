@@ -1,6 +1,24 @@
-# ASCII·AI Video Studio
+# AI ASCII Video
 
-Upload a video, style it with a neural model in your browser, render it as ASCII, and export an MP4. Everything runs client-side in Chrome or Edge. There is no backend, and no special headers are needed.
+Turn any video into stylized ASCII art, using tiny neural networks that run entirely in your browser.
+
+Small, quantization-free ONNX style-transfer models (4–7 MB each) repaint every frame with [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/) on WebGPU, with a WASM fallback. Then the frame is rasterized to ASCII and exported as an MP4 with WebCodecs. There is no server, no API key and no upload. Your video never leaves your machine, and it works in Chrome or Edge with no special headers.
+
+## Why small models
+
+- **Tiny downloads.** Each style is about 6.6 MB (AnimeGANv3 is 4.3 MB), fetched once and cached in IndexedDB, so later visits need no model download.
+- **Real on-device inference.** Every frame runs through the network locally, on the GPU through WebGPU when available and on the CPU through WASM otherwise.
+- **Pluggable.** Pick a built-in style or load any compatible `.onnx` from a file or a direct URL (for example a Hugging Face link).
+- **Graceful fallback.** If a model can't download or run, the preview switches to a built-in WebGL2 cel-shader.
+
+## Built-in styles
+
+| Style | Source | Size |
+| --- | --- | --- |
+| Candy, Mosaic, Rain Princess, Udnie, Pointilism | [ONNX Model Zoo](https://huggingface.co/onnxmodelzoo) fast neural style transfer | ~6.6 MB each |
+| AnimeGANv3 Portrait Sketch | [vumichien/AnimeGANv3_PortraitSketch](https://huggingface.co/vumichien/AnimeGANv3_PortraitSketch) | ~4.3 MB |
+
+The app starts with "None" (pure real-time ASCII, no model download). Pick a style from the AI Style Styler to download and use it.
 
 ## Run locally (Windows PowerShell)
 
@@ -9,8 +27,6 @@ npm install
 npm run dev      # open the URL it prints (http://localhost:5173)
 npm test         # unit tests for the pure logic
 ```
-
-The default model (Candy, 6.7 MB) downloads on first load and is cached in IndexedDB, so later visits need no network. Until it arrives the preview uses a built-in cel-shader, and it falls back to the same shader if the download or the model fails.
 
 ## Deploy to GitHub Pages
 
